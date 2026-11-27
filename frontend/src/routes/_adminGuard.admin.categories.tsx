@@ -17,6 +17,25 @@ import { Label } from "@/components/ui/label";
 import { useCategories, categoriesService, type AdminCategory } from "@/admin/services/categories";
 import { toast } from "sonner";
 
+/**
+ * Mirrors the backend slug rule (see backend/src/utils/slug.ts): lowercase,
+ * strip diacritics, collapse any run of non-alphanumerics to a single hyphen,
+ * trim hyphens. Keeping this in step with the server means a normal category
+ * name ("Men's Wear", "Tops & Knits", "Été") can never derive a slug the API
+ * rejects — previously the editor only replaced spaces, so any other
+ * punctuation produced an invalid slug and the save failed with a confusing
+ * "slug" validation error.
+ */
+function toSlug(input: string): string {
+  return input
+    .normalize("NFKD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
 export const Route = createFileRoute("/_adminGuard/admin/categories")({
   head: () => ({
     meta: [{ title: "Categories — Vielinea Admin" }, { name: "robots", content: "noindex" }],
@@ -132,14 +151,12 @@ function CategoryEditor({
       toast.error("Name required");
       return;
     }
-    if (initial) categoriesService.update(initial.id, { label, key, imageUrl, enabled });
-    else
-      categoriesService.create({
-        label,
-        key: key || label.toLowerCase().replace(/\s+/g, "-"),
-        imageUrl,
-        enabled,
-      });
+    // A typed Key is sanitised to the backend's slug rules; a blank Key derives
+    // the slug from the Name. Either way the API receives a valid slug (or none,
+    // letting the backend derive it), so a normal name never fails to save.
+    const slug = key.trim() ? toSlug(key) : toSlug(label);
+    if (initial) categoriesService.update(initial.id, { label, ...(slug ? { key: slug } : {}), imageUrl, enabled });
+    else categoriesService.create({ label, key: slug, imageUrl, enabled });
     // The service reports success or failure itself once the request resolves.
     onClose();
   }
