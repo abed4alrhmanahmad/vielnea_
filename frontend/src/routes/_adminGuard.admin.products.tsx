@@ -254,9 +254,14 @@ function ProductEditor({
     isPending: categoriesLoading,
     isError: categoriesFailed,
   } = useCategoryOptions();
+  // Only active categories are offered when assigning a category. Disabled ones
+  // stay in the database and in Admin → Categories; they are just not selectable
+  // here. Re-enabling one makes it available again.
+  const activeCategories = categories.filter((c) => c.enabled);
   // The product's own category stays selectable even before the list loads (or
-  // if it fails), so opening and saving a product never changes its category.
-  const keepCurrent = category !== "" && !categories.some((c) => c.key === category);
+  // if it fails), or if it has since been disabled, so opening and saving a
+  // product never changes or loses its category.
+  const keepCurrent = category !== "" && !activeCategories.some((c) => c.key === category);
   // Price/Discount/Stock are optional: "" is a real, distinct state (the
   // field left blank), not a stand-in for 0. A brand-new product starts
   // blank; editing an existing one shows its real value, including 0.
@@ -429,10 +434,9 @@ function ProductEditor({
                 {keepCurrent && (
                   <SelectItem value={category}>{initial?.categoryLabel || category}</SelectItem>
                 )}
-                {categories.map((c) => (
+                {activeCategories.map((c) => (
                   <SelectItem key={c.id} value={c.key}>
                     {c.label}
-                    {!c.enabled && " (hidden)"}
                   </SelectItem>
                 ))}
                 {categoriesLoading && (

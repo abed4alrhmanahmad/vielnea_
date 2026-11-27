@@ -36,6 +36,55 @@ export function pageSeo(path: string, image: string = DEFAULT_SHARE_IMAGE) {
   };
 }
 
+/** The admin-editable per-page SEO fields (site_pages row). */
+export interface CmsSeoFields {
+  metaTitle: string | null;
+  metaDescription: string | null;
+  ogTitle: string | null;
+  ogDescription: string | null;
+  ogImage: string | null;
+}
+
+/**
+ * Page metadata that lets the admin's per-page SEO (Admin → Pages → SEO)
+ * override the route's own defaults. Returns the title/description/Open-Graph
+ * meta plus the canonical, URL and image tags from `pageSeo()`. Routes call this
+ * from `head()` during SSR, so the admin values land in the initial HTML where
+ * crawlers read them. A blank admin field falls back to the route default, so a
+ * page never ends up with empty metadata, and page-specific tags set elsewhere
+ * are not overwritten.
+ */
+export function cmsPageSeo(args: {
+  path: string;
+  page?: CmsSeoFields | null;
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+}) {
+  const p = args.page ?? null;
+  const set = (value: string | null | undefined): string | undefined => {
+    const trimmed = (value ?? "").trim();
+    return trimmed.length > 0 ? trimmed : undefined;
+  };
+  const title = set(p?.metaTitle) ?? args.title;
+  const description = set(p?.metaDescription) ?? args.description;
+  const ogTitle = set(p?.ogTitle) ?? args.ogTitle ?? title;
+  const ogDescription = set(p?.ogDescription) ?? args.ogDescription ?? description;
+  const image = set(p?.ogImage) ?? DEFAULT_SHARE_IMAGE;
+  const base = pageSeo(args.path, image);
+  return {
+    meta: [
+      { title },
+      { name: "description", content: description },
+      { property: "og:title", content: ogTitle },
+      { property: "og:description", content: ogDescription },
+      ...base.meta,
+    ],
+    links: base.links,
+  };
+}
+
 /** One JSON-LD block, in the shape TanStack's `head().scripts` expects. */
 export function jsonLd(data: Record<string, unknown>) {
   return { type: "application/ld+json", children: JSON.stringify(data) };

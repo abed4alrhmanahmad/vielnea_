@@ -26,7 +26,7 @@ import type { StoreProduct } from "@/lib/api/mappers";
 import { Skeleton } from "@/components/ui/skeleton";
 import { IMAGE_SIZES, ResponsiveImage } from "@/components/responsive-image";
 import { selectedImagesOptions, useSelectedImages } from "@/services/selected-images";
-import { organizationJsonLd, pageSeo, websiteJsonLd } from "@/lib/seo";
+import { cmsPageSeo, organizationJsonLd, websiteJsonLd } from "@/lib/seo";
 
 /**
  * Rendered width of one Instagram tile: six across the container from `md` up,
@@ -131,35 +131,45 @@ function parseCategoryHref(href: string): { to: string; search?: Record<string, 
 export const Route = createFileRoute("/")({
   // Server-rendered so hero copy and section titles reach crawlers.
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(sitePageOptions("home")),
-      context.queryClient.ensureQueryData(heroSlidesOptions()),
-      context.queryClient.ensureQueryData(testimonialsOptions()),
+    // Each prefetch is individually resilient: a transient failure in one (a
+    // cold start, a brief DB/pooler blip) degrades that section to its
+    // client-side fallback instead of crashing the whole homepage to the error
+    // boundary. The home page row is returned for the per-page SEO in head().
+    const [page] = await Promise.all([
+      context.queryClient.ensureQueryData(sitePageOptions("home")).catch(() => null),
+      context.queryClient.ensureQueryData(heroSlidesOptions()).catch(() => undefined),
+      context.queryClient.ensureQueryData(testimonialsOptions()).catch(() => undefined),
       // Server-rendered so the strip is in the initial HTML: it would otherwise
       // appear only after hydration and shift everything below it.
-      context.queryClient.ensureQueryData(selectedImagesOptions()),
+      context.queryClient.ensureQueryData(selectedImagesOptions()).catch(() => undefined),
       // Product rows are server-rendered too, so section titles and product
       // names are in the initial HTML.
-      context.queryClient.ensureQueryData(productListOptions({ limit: HOME_PRODUCT_LIMIT })),
-      context.queryClient.ensureQueryData(productListOptions(NEW_ARRIVALS_QUERY)),
-      context.queryClient.ensureQueryData(productListOptions(BEST_SELLERS_QUERY)),
-      context.queryClient.ensureQueryData(accessoryListOptions(HOME_ACCESSORIES_QUERY)),
-      context.queryClient.ensureQueryData(categoriesOptions()),
+      context.queryClient
+        .ensureQueryData(productListOptions({ limit: HOME_PRODUCT_LIMIT }))
+        .catch(() => undefined),
+      context.queryClient
+        .ensureQueryData(productListOptions(NEW_ARRIVALS_QUERY))
+        .catch(() => undefined),
+      context.queryClient
+        .ensureQueryData(productListOptions(BEST_SELLERS_QUERY))
+        .catch(() => undefined),
+      context.queryClient
+        .ensureQueryData(accessoryListOptions(HOME_ACCESSORIES_QUERY))
+        .catch(() => undefined),
+      context.queryClient.ensureQueryData(categoriesOptions()).catch(() => undefined),
     ]);
+    return page;
   },
-  head: () => ({
-    meta: [
-      { title: "Vielinea — Timeless Luxury for the Modern Woman" },
-      {
-        name: "description",
-        content:
-          "Discover Vielinea's collection of elegant dresses, blouses, handbags and jewelry — timeless luxury made for everyday.",
-      },
-      { property: "og:title", content: "Vielinea — Timeless Luxury" },
-      { property: "og:description", content: "Timeless luxury for the modern woman." },
-      ...pageSeo("/").meta,
-    ],
-    links: pageSeo("/").links,
+  head: ({ loaderData }) => ({
+    ...cmsPageSeo({
+      path: "/",
+      page: loaderData ?? null,
+      title: "Vielinea — Timeless Luxury for the Modern Woman",
+      description:
+        "Discover Vielinea's collection of elegant dresses, blouses, handbags and jewelry — timeless luxury made for everyday.",
+      ogTitle: "Vielinea — Timeless Luxury",
+      ogDescription: "Timeless luxury for the modern woman.",
+    }),
     scripts: [organizationJsonLd(), websiteJsonLd()],
   }),
   component: Home,

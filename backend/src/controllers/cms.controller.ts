@@ -97,12 +97,6 @@ const testimonialUpdateSchema = testimonialSchema
   .partial()
   .refine((d) => Object.keys(d).length > 0, { message: "Provide at least one field to update" });
 
-const mediaSchema = z.object({
-  type: z.enum(["product", "hero", "banner", "category"]).default("product"),
-  name: z.string().trim().min(1).max(200),
-  url: z.string().trim().min(1).max(500),
-});
-
 function requireUuid(value: string | undefined, label: string): string {
   if (!value || !isUuid(value)) throw new BadRequestError(`Malformed ${label} id`);
   return value;
@@ -257,22 +251,5 @@ export const cmsController = {
     if (!ok) throw new NotFoundError("Testimonial not found");
     invalidateCache(TESTIMONIALS_CACHE_KEY);
     sendData(res, { message: "Testimonial deleted" });
-  }),
-
-  // --------------------------------------------------------------- media --
-  listMedia: asyncHandler(async (_req, res) => {
-    sendData(res, await cmsRepository.listMedia());
-  }),
-
-  createMedia: asyncHandler(async (req, res) => {
-    const input = mediaSchema.parse(req.body);
-    sendData(res, await cmsRepository.createMedia(input), 201);
-  }),
-
-  deleteMedia: asyncHandler(async (req, res) => {
-    const id = requireUuid(req.params["id"], "media");
-    const ok = await cmsRepository.deleteMedia(id);
-    if (!ok) throw new NotFoundError("Media asset not found");
-    sendData(res, { message: "Media asset deleted" });
   }),
 };

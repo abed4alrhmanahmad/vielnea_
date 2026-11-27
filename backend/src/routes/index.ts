@@ -289,9 +289,6 @@ admin.post("/site/testimonials", cmsController.createTestimonial);
 admin.put("/site/testimonials/:id", cmsController.updateTestimonial);
 admin.delete("/site/testimonials/:id", cmsController.deleteTestimonial);
 
-admin.get("/site/media", cmsController.listMedia);
-admin.post("/site/media", cmsController.createMedia);
-admin.delete("/site/media/:id", cmsController.deleteMedia);
 
 admin.get("/stats", adminController.stats);
 

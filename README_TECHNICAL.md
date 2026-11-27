@@ -1012,8 +1012,6 @@ Controllers: [admin](backend/src/controllers/admin.controller.ts), [cms](backend
 | PUT | `/api/admin/site/sections/:id` | Update a section, including visibility |
 | GET, POST | `/api/admin/site/testimonials` | List, create |
 | PUT, DELETE | `/api/admin/site/testimonials/:id` | Update, delete |
-| GET, POST | `/api/admin/site/media` | List entries, add a media URL |
-| DELETE | `/api/admin/site/media/:id` | Remove a media entry |
 | GET | `/api/admin/stats` | Dashboard statistics |
 | GET | `/api/admin/orders` | All orders |
 | GET | `/api/admin/orders/:id` | One order |

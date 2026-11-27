@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
-import { Heart, Minus, Plus, Star, RotateCcw } from "lucide-react";
+import { Heart, Minus, Plus, Star } from "lucide-react";
 import { Shell } from "@/components/layout/shell";
 import { ProductCard } from "@/components/shop/product-card";
 import { ProductReviews } from "@/components/shop/product-reviews";
@@ -286,11 +286,6 @@ function ProductPage() {
             </Button>
           </div>
 
-          {/* Secure Payment lives in the site footer, so only returns are shown here. */}
-          <div className="mt-10 flex flex-col items-center gap-1 text-center text-xs text-muted-foreground">
-            <RotateCcw className="size-5 text-primary" />
-            30-Day Returns
-          </div>
         </div>
       </section>
 
@@ -299,13 +294,13 @@ function ProductPage() {
           {/* The four labels are wider than a phone, so the row scrolls within
               itself instead of widening the page. */}
           <TabsList className="w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none] border-b border-border bg-transparent rounded-none h-auto p-0 gap-6 md:gap-8">
-            {["description", "size", "details", "shipping"].map((k) => (
+            {["description", "size", "details"].map((k) => (
               <TabsTrigger
                 key={k}
                 value={k}
                 className="shrink-0 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary bg-transparent pb-3 text-xs uppercase tracking-[0.2em]"
               >
-                {k === "size" ? "Size Guide" : k === "shipping" ? "Shipping & Returns" : k}
+                {k === "size" ? "Size Guide" : k}
               </TabsTrigger>
             ))}
           </TabsList>
@@ -350,15 +345,6 @@ function ProductPage() {
               <li>Dry clean recommended for longevity</li>
               <li>Designed in Paris, crafted in Portugal</li>
             </ul>
-          </TabsContent>
-          <TabsContent
-            value="shipping"
-            className="py-8 text-muted-foreground max-w-3xl text-sm space-y-3"
-          >
-            <p>Standard shipping is charged at checkout. Express delivery available at checkout.</p>
-            <p>
-              30-day returns on unworn items with original tags. See our returns page for details.
-            </p>
           </TabsContent>
         </Tabs>
       </section>

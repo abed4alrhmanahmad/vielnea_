@@ -25,11 +25,13 @@ export const Route = createFileRoute("/_adminGuard/admin/orders")({
   component: OrdersPage,
 });
 
-// Every status the database accepts, so an order can be moved through the
-// whole lifecycle and the customer sees the same value the admin selected.
-const STATUSES: OrderStatus[] = [
+// The order-lifecycle statuses an admin can set. "paid" is deliberately NOT
+// here: it is a payment concept, shown in the separate Payment status column,
+// not an order-lifecycle state. The backend still accepts "paid" for any legacy
+// order, so such a value is still shown and selectable per row (below) — it is
+// never hidden, and existing order data is never changed.
+const ORDER_STATUSES: OrderStatus[] = [
   "pending",
-  "paid",
   "processing",
   "shipped",
   "delivered",
@@ -81,7 +83,7 @@ function OrdersPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
-              {STATUSES.map((s) => (
+              {ORDER_STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
                   {s}
                 </SelectItem>
@@ -99,8 +101,9 @@ function OrdersPage() {
                 <th>Customer</th>
                 <th>Items</th>
                 <th>Total</th>
-                <th>Payment</th>
-                <th>Status</th>
+                <th>Payment method</th>
+                <th>Payment status</th>
+                <th>Order status</th>
                 <th>Placed</th>
                 <th></th>
               </tr>
@@ -117,11 +120,10 @@ function OrdersPage() {
                   </td>
                   <td>{o.items.reduce((s, i) => s + i.quantity, 0)}</td>
                   <td>${o.total.toFixed(2)}</td>
-                  {/* Cash on Delivery orders arrive unpaid, so the method and
-                      the money's whereabouts both belong in the list — an
-                      admin should not have to open a row to spot one. */}
+                  {/* Payment method, payment status and order status are three
+                      distinct concepts, each in its own labelled column. */}
+                  <td className="text-xs">{paymentMethodLabel(o.paymentMethod)}</td>
                   <td>
-                    <div className="text-xs">{paymentMethodLabel(o.paymentMethod)}</div>
                     {/* The one place payment status is changed. */}
                     <Select
                       value={o.paymentStatus}
@@ -137,7 +139,7 @@ function OrdersPage() {
                         ordersService.updatePaymentStatus(o.id, next);
                       }}
                     >
-                      <SelectTrigger className="w-28 h-8 mt-1">
+                      <SelectTrigger className="w-28 h-8">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -171,7 +173,10 @@ function OrdersPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {STATUSES.map((s) => (
+                        {(ORDER_STATUSES.includes(o.status)
+                          ? ORDER_STATUSES
+                          : [o.status, ...ORDER_STATUSES]
+                        ).map((s) => (
                           <SelectItem key={s} value={s}>
                             {s}
                           </SelectItem>

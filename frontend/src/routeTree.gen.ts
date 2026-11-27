@@ -38,7 +38,6 @@ import { Route as AdminGuardAdminFaqsRouteImport } from './routes/_adminGuard.ad
 import { Route as AdminGuardAdminHeroSlidesRouteImport } from './routes/_adminGuard.admin.hero-slides'
 import { Route as AdminGuardAdminHomepageRouteImport } from './routes/_adminGuard.admin.homepage'
 import { Route as AdminGuardAdminInventoryRouteImport } from './routes/_adminGuard.admin.inventory'
-import { Route as AdminGuardAdminMediaRouteImport } from './routes/_adminGuard.admin.media'
 import { Route as AdminGuardAdminNotificationsRouteImport } from './routes/_adminGuard.admin.notifications'
 import { Route as AdminGuardAdminOrdersRouteImport } from './routes/_adminGuard.admin.orders'
 import { Route as AdminGuardAdminProductsRouteImport } from './routes/_adminGuard.admin.products'
@@ -199,11 +198,6 @@ const AdminGuardAdminInventoryRoute =
     path: '/admin/inventory',
     getParentRoute: () => AdminGuardRoute,
   } as any)
-const AdminGuardAdminMediaRoute = AdminGuardAdminMediaRouteImport.update({
-  id: '/admin/media',
-  path: '/admin/media',
-  getParentRoute: () => AdminGuardRoute,
-} as any)
 const AdminGuardAdminNotificationsRoute =
   AdminGuardAdminNotificationsRouteImport.update({
     id: '/admin/notifications',
@@ -280,7 +274,6 @@ export interface FileRoutesByFullPath {
   '/admin/hero-slides': typeof AdminGuardAdminHeroSlidesRoute
   '/admin/homepage': typeof AdminGuardAdminHomepageRoute
   '/admin/inventory': typeof AdminGuardAdminInventoryRoute
-  '/admin/media': typeof AdminGuardAdminMediaRoute
   '/admin/notifications': typeof AdminGuardAdminNotificationsRoute
   '/admin/orders': typeof AdminGuardAdminOrdersRoute
   '/admin/products': typeof AdminGuardAdminProductsRoute
@@ -319,7 +312,6 @@ export interface FileRoutesByTo {
   '/admin/hero-slides': typeof AdminGuardAdminHeroSlidesRoute
   '/admin/homepage': typeof AdminGuardAdminHomepageRoute
   '/admin/inventory': typeof AdminGuardAdminInventoryRoute
-  '/admin/media': typeof AdminGuardAdminMediaRoute
   '/admin/notifications': typeof AdminGuardAdminNotificationsRoute
   '/admin/orders': typeof AdminGuardAdminOrdersRoute
   '/admin/products': typeof AdminGuardAdminProductsRoute
@@ -361,7 +353,6 @@ export interface FileRoutesById {
   '/_adminGuard/admin/hero-slides': typeof AdminGuardAdminHeroSlidesRoute
   '/_adminGuard/admin/homepage': typeof AdminGuardAdminHomepageRoute
   '/_adminGuard/admin/inventory': typeof AdminGuardAdminInventoryRoute
-  '/_adminGuard/admin/media': typeof AdminGuardAdminMediaRoute
   '/_adminGuard/admin/notifications': typeof AdminGuardAdminNotificationsRoute
   '/_adminGuard/admin/orders': typeof AdminGuardAdminOrdersRoute
   '/_adminGuard/admin/products': typeof AdminGuardAdminProductsRoute
@@ -403,7 +394,6 @@ export interface FileRouteTypes {
     | '/admin/hero-slides'
     | '/admin/homepage'
     | '/admin/inventory'
-    | '/admin/media'
     | '/admin/notifications'
     | '/admin/orders'
     | '/admin/products'
@@ -442,7 +432,6 @@ export interface FileRouteTypes {
     | '/admin/hero-slides'
     | '/admin/homepage'
     | '/admin/inventory'
-    | '/admin/media'
     | '/admin/notifications'
     | '/admin/orders'
     | '/admin/products'
@@ -483,7 +472,6 @@ export interface FileRouteTypes {
     | '/_adminGuard/admin/hero-slides'
     | '/_adminGuard/admin/homepage'
     | '/_adminGuard/admin/inventory'
-    | '/_adminGuard/admin/media'
     | '/_adminGuard/admin/notifications'
     | '/_adminGuard/admin/orders'
     | '/_adminGuard/admin/products'
@@ -718,13 +706,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminGuardAdminInventoryRouteImport
       parentRoute: typeof AdminGuardRoute
     }
-    '/_adminGuard/admin/media': {
-      id: '/_adminGuard/admin/media'
-      path: '/admin/media'
-      fullPath: '/admin/media'
-      preLoaderRoute: typeof AdminGuardAdminMediaRouteImport
-      parentRoute: typeof AdminGuardRoute
-    }
     '/_adminGuard/admin/notifications': {
       id: '/_adminGuard/admin/notifications'
       path: '/admin/notifications'
@@ -802,7 +783,6 @@ interface AdminGuardRouteChildren {
   AdminGuardAdminHeroSlidesRoute: typeof AdminGuardAdminHeroSlidesRoute
   AdminGuardAdminHomepageRoute: typeof AdminGuardAdminHomepageRoute
   AdminGuardAdminInventoryRoute: typeof AdminGuardAdminInventoryRoute
-  AdminGuardAdminMediaRoute: typeof AdminGuardAdminMediaRoute
   AdminGuardAdminNotificationsRoute: typeof AdminGuardAdminNotificationsRoute
   AdminGuardAdminOrdersRoute: typeof AdminGuardAdminOrdersRoute
   AdminGuardAdminProductsRoute: typeof AdminGuardAdminProductsRoute
@@ -824,7 +804,6 @@ const AdminGuardRouteChildren: AdminGuardRouteChildren = {
   AdminGuardAdminHeroSlidesRoute: AdminGuardAdminHeroSlidesRoute,
   AdminGuardAdminHomepageRoute: AdminGuardAdminHomepageRoute,
   AdminGuardAdminInventoryRoute: AdminGuardAdminInventoryRoute,
-  AdminGuardAdminMediaRoute: AdminGuardAdminMediaRoute,
   AdminGuardAdminNotificationsRoute: AdminGuardAdminNotificationsRoute,
   AdminGuardAdminOrdersRoute: AdminGuardAdminOrdersRoute,
   AdminGuardAdminProductsRoute: AdminGuardAdminProductsRoute,

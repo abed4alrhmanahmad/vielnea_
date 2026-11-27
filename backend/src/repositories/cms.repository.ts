@@ -449,40 +449,4 @@ export const cmsRepository = {
     return row !== null;
   },
 
-  // -------------------------------------------------------------- media ----
-  async listMedia(): Promise<Array<{ id: string; type: string; name: string; url: string; createdAt: string }>> {
-    const rows = await queryMany<{
-      id: string;
-      type: string;
-      name: string;
-      url: string;
-      created_at: Date;
-    }>("SELECT id, type, name, url, created_at FROM public.media_assets ORDER BY created_at DESC");
-    return rows.map((r) => ({
-      id: r.id,
-      type: r.type,
-      name: r.name,
-      url: r.url,
-      createdAt: new Date(r.created_at).toISOString(),
-    }));
-  },
-
-  async createMedia(input: { type: string; name: string; url: string }): Promise<{ id: string }> {
-    const row = await queryOne<{ id: string }>(
-      `INSERT INTO public.media_assets (type, name, url) VALUES ($1,$2,$3)
-       ON CONFLICT (url) DO UPDATE SET name = EXCLUDED.name, type = EXCLUDED.type
-       RETURNING id`,
-      [input.type, input.name, input.url],
-    );
-    if (!row) throw new Error("Failed to create media asset");
-    return row;
-  },
-
-  async deleteMedia(id: string): Promise<boolean> {
-    const row = await queryOne<{ id: string }>(
-      "DELETE FROM public.media_assets WHERE id = $1 RETURNING id",
-      [id],
-    );
-    return row !== null;
-  },
 };

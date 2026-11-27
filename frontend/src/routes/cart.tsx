@@ -173,7 +173,7 @@ function CartPage() {
                 </p>
               )}
               <p className="text-xs text-muted-foreground text-center mt-4">
-                Secure checkout · Free returns
+                Secure checkout
               </p>
             </aside>
           </div>

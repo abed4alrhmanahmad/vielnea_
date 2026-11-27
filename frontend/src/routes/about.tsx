@@ -9,29 +9,27 @@ import { CompanyTimeline } from "@/components/about/company-timeline";
 import { companyTimelineOptions } from "@/services/company-timeline";
 import { faqsOptions, useFaqs } from "@/services/faqs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { pageSeo } from "@/lib/seo";
+import { cmsPageSeo } from "@/lib/seo";
 
 export const Route = createFileRoute("/about")({
   loader: async ({ context }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(sitePageOptions("about")),
-      context.queryClient.ensureQueryData(companyTimelineOptions()),
-      context.queryClient.ensureQueryData(faqsOptions()),
+    const [page] = await Promise.all([
+      context.queryClient.ensureQueryData(sitePageOptions("about")).catch(() => null),
+      context.queryClient.ensureQueryData(companyTimelineOptions()).catch(() => undefined),
+      context.queryClient.ensureQueryData(faqsOptions()).catch(() => undefined),
     ]);
+    return page;
   },
-  head: () => ({
-    meta: [
-      { title: "About Vielinea — Timeless Luxury Fashion" },
-      {
-        name: "description",
-        content:
-          "The Vielinea story: quiet luxury, considered craft, and pieces designed to endure.",
-      },
-      { property: "og:title", content: "About Vielinea" },
-      { property: "og:description", content: "Quiet luxury, considered craft, made to endure." },
-      ...pageSeo("/about").meta,
-    ],
-    links: pageSeo("/about").links,
+  head: ({ loaderData }) => ({
+    ...cmsPageSeo({
+      path: "/about",
+      page: loaderData ?? null,
+      title: "About Vielinea — Timeless Luxury Fashion",
+      description:
+        "The Vielinea story: quiet luxury, considered craft, and pieces designed to endure.",
+      ogTitle: "About Vielinea",
+      ogDescription: "Quiet luxury, considered craft, made to endure.",
+    }),
   }),
   component: AboutPage,
 });

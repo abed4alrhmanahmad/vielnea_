@@ -700,7 +700,7 @@ connection never propagates to checkout.
 
 - **The admin panel** under `frontend/src/admin/` is API-backed for products,
   categories, orders, customers, reviews and dashboard statistics.
-  Its remaining screens — notifications, chat, media library, homepage/site
+  Its remaining screens — notifications, chat, homepage/site
   content and store settings — are content-management features with no backend
   counterpart in this scope and still use localStorage. They are self-contained
   and do not affect storefront data.

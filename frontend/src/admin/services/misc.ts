@@ -217,67 +217,6 @@ export function useNotifications(): Notification[] {
   }, [rows, state]);
 }
 
-// ---------- Media ----------
-// Backed by the media_assets table. Only references (paths) are stored; no
-// image bytes go into PostgreSQL and no existing file is ever modified.
-export type MediaType = "product" | "hero" | "banner" | "category";
-export interface MediaAsset {
-  id: string;
-  type: MediaType;
-  name: string;
-  url: string;
-  createdAt: number;
-}
-
-interface ApiMediaAsset {
-  id: string;
-  type: MediaType;
-  name: string;
-  url: string;
-  createdAt: string;
-}
-
-function toMedia(api: ApiMediaAsset): MediaAsset {
-  return {
-    id: api.id,
-    type: api.type,
-    name: api.name,
-    url: api.url,
-    createdAt: new Date(api.createdAt).getTime(),
-  };
-}
-
-export const mediaService = {
-  list(): MediaAsset[] {
-    return [];
-  },
-  async fetch(): Promise<MediaAsset[]> {
-    const rows = await apiClient.get<ApiMediaAsset[]>("/admin/site/media");
-    return rows.map(toMedia);
-  },
-  add(input: Omit<MediaAsset, "id" | "createdAt">): void {
-    runAdminMutation(() => apiClient.post("/admin/site/media", input), {
-      invalidate: [["admin", "media"]],
-      success: "Media added",
-      failure: "Could not add the media asset",
-    });
-  },
-  remove(id: string): void {
-    runAdminMutation(() => apiClient.delete(`/admin/site/media/${id}`), {
-      invalidate: [["admin", "media"]],
-      success: "Media removed",
-      failure: "Could not remove the media asset",
-    });
-  },
-  key: "admin-media",
-};
-
-export function useMedia(): MediaAsset[] {
-  return useAdminList<ApiMediaAsset, MediaAsset>(["admin", "media"], "/admin/site/media", (rows) =>
-    rows.map(toMedia),
-  );
-}
-
 // ---------- Store settings ----------
 // The store_settings fields that are managed here and nowhere else. The
 // shipping rate is the one the server charges at checkout.

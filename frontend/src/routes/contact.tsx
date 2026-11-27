@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, Clock } from "lucide-react";
 import { Shell } from "@/components/layout/shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +14,7 @@ import {
   useSiteSettings,
 } from "@/services/site-content";
 import { useContactMutation } from "@/services/contact";
-import { pageSeo } from "@/lib/seo";
+import { cmsPageSeo } from "@/lib/seo";
 
 const schema = z.object({
   name: z.string().min(2, "Enter your name"),
@@ -24,16 +24,17 @@ const schema = z.object({
 });
 
 export const Route = createFileRoute("/contact")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(sitePageOptions("contact")),
-  head: () => ({
-    meta: [
-      { title: "Contact — Vielinea" },
-      { name: "description", content: "Get in touch with the Vielinea client care team." },
-      { property: "og:title", content: "Contact Vielinea" },
-      { property: "og:description", content: "Talk to our client care team." },
-      ...pageSeo("/contact").meta,
-    ],
-    links: pageSeo("/contact").links,
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(sitePageOptions("contact")).catch(() => null),
+  head: ({ loaderData }) => ({
+    ...cmsPageSeo({
+      path: "/contact",
+      page: loaderData ?? null,
+      title: "Contact — Vielinea",
+      description: "Get in touch with the Vielinea client care team.",
+      ogTitle: "Contact Vielinea",
+      ogDescription: "Talk to our client care team.",
+    }),
   }),
   component: ContactPage,
 });
@@ -141,6 +142,17 @@ function ContactPage() {
                 </p>
               </div>
             </div>
+            {site.contact.hours && (
+              <div className="flex items-start gap-3">
+                <Clock className="size-4 text-primary mt-1" />
+                <div>
+                  <p className="text-sm font-medium">Opening hours</p>
+                  <p className="text-sm text-muted-foreground whitespace-pre-line">
+                    {site.contact.hours}
+                  </p>
+                </div>
+              </div>
+            )}
           </div>
           <div className="aspect-video bg-secondary rounded flex items-center justify-center text-muted-foreground text-sm border border-border">
             <MapPin className="size-6 text-primary mr-2" /> {map?.title ?? "Map placeholder"}

@@ -79,7 +79,17 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // Prefetched so the header, footer and announcement are present in the
   // server-rendered HTML rather than appearing only after hydration.
-  loader: ({ context }) => context.queryClient.ensureQueryData(siteSettingsOptions()),
+  //
+  // A transient failure here (a cold start, a brief database/pooler blip) must
+  // NOT take every page down to the error boundary: the site chrome has safe
+  // fallback values, and react-query refetches on the client. So the error is
+  // logged and swallowed at the loader rather than thrown — real diagnostics are
+  // preserved in the logs, but one slow request no longer blanks the whole site.
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData(siteSettingsOptions()).catch((error: unknown) => {
+      console.error("[root loader] site settings prefetch failed:", error);
+      return undefined;
+    }),
   head: () => ({
     meta: [
       { charSet: "utf-8" },
