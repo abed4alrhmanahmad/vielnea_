@@ -209,14 +209,6 @@ export const seedPages: SeedPage[] = [
         settings: { source: "featured", limit: 4, productIds: [] },
       },
       {
-        sectionKey: "accessories",
-        sectionType: "product_row",
-        title: "Accessories",
-        displayOrder: 7,
-        isVisible: false,
-        settings: { source: "category", category: "accessories", limit: 4, productIds: [] },
-      },
-      {
         sectionKey: "testimonials",
         sectionType: "testimonials",
         title: "Wearing Vielinea",

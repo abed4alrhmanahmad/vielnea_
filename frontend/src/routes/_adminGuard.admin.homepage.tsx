@@ -94,7 +94,10 @@ function PageEditor({ slug }: { slug: string }) {
     <div className="space-y-4">
       <SeoCard page={page} />
       {sections
-        .filter((s) => !MANAGED_ELSEWHERE[s.sectionType])
+        // The `accessories` product_row is a retired duplicate of the `gifts`
+        // Accessories row; it is not rendered on the storefront and is not
+        // editable here. (The DB row is left untouched.)
+        .filter((s) => !MANAGED_ELSEWHERE[s.sectionType] && s.sectionKey !== "accessories")
         .map((section) =>
           section.sectionType === "featured_categories" ? (
             <FeaturedCategoriesEditor key={section.id} section={section} />

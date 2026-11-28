@@ -147,7 +147,10 @@ test("Pages editor leaves out sections owned by other screens and sends only cha
   const code = src("routes/_adminGuard.admin.homepage.tsx");
   assert.match(code, /hero: \{ what: "Homepage hero", to: "\/admin\/hero-slides"/);
   assert.match(code, /timeline: \{ what: "Company timeline", to: "\/admin\/timeline"/);
-  assert.match(code, /\.filter\(\(s\) => !MANAGED_ELSEWHERE\[s\.sectionType\]\)/);
+  assert.match(
+    code,
+    /\.filter\(\(s\) => !MANAGED_ELSEWHERE\[s\.sectionType\] && s\.sectionKey !== "accessories"\)/,
+  );
   assert.match(code, /const changed = changedFields\(saved, draft\)/);
   assert.match(code, /newsletter: \[\]/, "newsletter copy is not editable here");
   assert.doesNotMatch(code, /buttonUrl/, "no second Instagram URL field");

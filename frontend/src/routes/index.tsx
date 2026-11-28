@@ -265,9 +265,13 @@ function Home() {
     }
   };
 
-  // Product rows in the order and visibility the CMS defines.
+  // Product rows in the order and visibility the CMS defines. The legacy
+  // `accessories` product_row (source: "category") is a retired duplicate of
+  // the `gifts` Accessories row and is never rendered.
   const productRows = (page?.sections ?? [])
-    .filter((s) => s.sectionType === "product_row" && s.isVisible)
+    .filter(
+      (s) => s.sectionType === "product_row" && s.isVisible && s.sectionKey !== "accessories",
+    )
     .sort((a, b) => a.displayOrder - b.displayOrder)
     .map((s) => ({
       key: s.sectionKey,
