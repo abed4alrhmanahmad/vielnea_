@@ -11,9 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useCmsPage,
-  useSavePageSeo,
   useSaveSection,
-  type SitePage,
   type SiteSection,
 } from "@/admin/services/cms";
 import { FeaturedCategoriesEditor } from "@/admin/components/featured-categories-editor";
@@ -92,7 +90,6 @@ function PageEditor({ slug }: { slug: string }) {
 
   return (
     <div className="space-y-4">
-      <SeoCard page={page} />
       {sections
         // The `accessories` product_row is a retired duplicate of the `gifts`
         // Accessories row; it is not rendered on the storefront and is not
@@ -124,74 +121,6 @@ function PageEditor({ slug }: { slug: string }) {
         </Card>
       )}
     </div>
-  );
-}
-
-function SeoCard({ page }: { page: SitePage }) {
-  const save = useSavePageSeo();
-  const [draft, setDraft] = useState({
-    metaTitle: page.metaTitle ?? "",
-    metaDescription: page.metaDescription ?? "",
-    ogTitle: page.ogTitle ?? "",
-    ogDescription: page.ogDescription ?? "",
-    ogImage: page.ogImage ?? "",
-  });
-
-  return (
-    <Card>
-      <CardContent className="pt-6 space-y-4">
-        <div className="flex items-center justify-between">
-          <p className="text-xs uppercase tracking-[0.15em] text-muted-foreground">SEO</p>
-          <Button
-            size="sm"
-            disabled={save.isPending}
-            onClick={() => save.mutate({ id: page.id, patch: draft })}
-          >
-            {save.isPending ? "Saving…" : "Save SEO"}
-          </Button>
-        </div>
-        <div className="grid md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs">Meta title</Label>
-            <Input
-              value={draft.metaTitle}
-              onChange={(e) => setDraft((d) => ({ ...d, metaTitle: e.target.value }))}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Open Graph title</Label>
-            <Input
-              value={draft.ogTitle}
-              onChange={(e) => setDraft((d) => ({ ...d, ogTitle: e.target.value }))}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Meta description</Label>
-            <Textarea
-              rows={2}
-              value={draft.metaDescription}
-              onChange={(e) => setDraft((d) => ({ ...d, metaDescription: e.target.value }))}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs">Open Graph description</Label>
-            <Textarea
-              rows={2}
-              value={draft.ogDescription}
-              onChange={(e) => setDraft((d) => ({ ...d, ogDescription: e.target.value }))}
-            />
-          </div>
-          <div className="space-y-1.5 md:col-span-2">
-            <Label className="text-xs">Open Graph image</Label>
-            <Input
-              value={draft.ogImage}
-              placeholder="/images/brand/vielinea-hero.jpg"
-              onChange={(e) => setDraft((d) => ({ ...d, ogImage: e.target.value }))}
-            />
-          </div>
-        </div>
-      </CardContent>
-    </Card>
   );
 }
 
