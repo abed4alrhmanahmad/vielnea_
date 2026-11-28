@@ -25,7 +25,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderNumber: string;
-  customerId: string;
+  customerId: string | null;
   customerName: string;
   customerEmail: string;
   items: OrderItem[];

@@ -250,7 +250,7 @@ export interface ApiOrderItem {
 export interface ApiOrder {
   id: string;
   orderNumber: string;
-  userId: string;
+  userId: string | null;
   status: "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled";
   subtotal: number;
   /** Saving from product-level discounts. */

@@ -21,6 +21,7 @@ export const Route = createFileRoute("/cart")({
 
 function CartPage() {
   const {
+    cart,
     cartItems,
     updateQuantity,
     removeFromCart,
@@ -154,13 +155,7 @@ function CartPage() {
 
               <Button
                 className="w-full mt-6 h-12 uppercase tracking-[0.2em] text-xs"
-                onClick={() => {
-                  if (!isAuthenticated) {
-                    toast("Please sign in to complete your order");
-                    return;
-                  }
-                  setCheckoutOpen(true);
-                }}
+                onClick={() => setCheckoutOpen(true)}
               >
                 Checkout
               </Button>
@@ -169,7 +164,7 @@ function CartPage() {
                   <Link to="/login" className="text-primary underline underline-offset-4">
                     Sign in
                   </Link>{" "}
-                  to check out — your bag will be waiting.
+                  to track orders and earn rewards.
                 </p>
               )}
               <p className="text-xs text-muted-foreground text-center mt-4">
@@ -185,6 +180,16 @@ function CartPage() {
         onOpenChange={setCheckoutOpen}
         defaultName={user?.name}
         defaultEmail={user?.email}
+        guestItems={
+          !isAuthenticated
+            ? cart.map((item) => ({
+                productId: item.productId,
+                size: item.size,
+                quantity: item.quantity,
+              }))
+            : undefined
+        }
+        onOrderPlaced={!isAuthenticated ? clearCart : undefined}
       />
     </Shell>
   );

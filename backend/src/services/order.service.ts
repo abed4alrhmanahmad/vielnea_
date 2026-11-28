@@ -50,7 +50,7 @@ export const orderService = {
    * and every total are read from the database — nothing about money or
    * inventory is taken from the request body.
    */
-  async checkout(userId: string, input: CheckoutInput): Promise<Order> {
+  async checkout(userId: string | null, input: CheckoutInput): Promise<Order> {
     // 0. The chosen payment method must be one checkout currently offers: the
     //    admin can switch methods off, and card also needs a real processor.
     //    Checked before anything is locked or written.
@@ -67,32 +67,91 @@ export const orderService = {
       throw new BadRequestError("Cash on Delivery is not available. Please pay by card.");
     }
 
+    const isGuest = userId === null;
+
     const order = await withTransaction(async (client) => {
-      // 1. Read the cart, joining live product data and locking those rows.
-      const { rows } = await client.query<LockedCartRow>(
-        `SELECT ci.id  AS cart_id,
-                p.id    AS product_id,
-                ci.size,
-                ci.quantity,
-                p.title,
-                p.slug,
-                p.price,
-                p.discount,
-                p.stock AS product_stock,
-                ps.stock AS size_stock,
-                p.is_published,
-                (SELECT pi.image_url FROM public.product_images pi
-                  WHERE pi.product_id = p.id
-                  ORDER BY pi.sort_order LIMIT 1) AS image_url
-         FROM public.cart_items ci
-         JOIN public.products p ON p.id = ci.product_id
-         LEFT JOIN public.product_sizes ps
-                ON ps.product_id = p.id AND ps.size = ci.size
-         WHERE ci.user_id = $1
-         ORDER BY ci.created_at
-         FOR UPDATE OF p`,
-        [userId],
-      );
+      let rows: LockedCartRow[];
+
+      if (isGuest) {
+        // Guest checkout: resolve items from the request body. Products are
+        // looked up by slug (the localStorage cart stores slugs, not UUIDs).
+        if (!input.items || input.items.length === 0) {
+          throw new BadRequestError("Your bag is empty");
+        }
+        const slugs = input.items.map((i) => i.productId);
+        const { rows: productRows } = await client.query<LockedCartRow>(
+          `SELECT NULL::uuid AS cart_id,
+                  p.id    AS product_id,
+                  '' AS size,
+                  0 AS quantity,
+                  p.title,
+                  p.slug,
+                  p.price,
+                  p.discount,
+                  p.stock AS product_stock,
+                  ps.stock AS size_stock,
+                  p.is_published,
+                  (SELECT pi.image_url FROM public.product_images pi
+                    WHERE pi.product_id = p.id
+                    ORDER BY pi.sort_order LIMIT 1) AS image_url
+           FROM public.products p
+           LEFT JOIN public.product_sizes ps
+                  ON ps.product_id = p.id AND ps.size = $2
+           WHERE p.slug = ANY($1)
+           FOR UPDATE OF p`,
+          [slugs, ""],
+        );
+        // Map input items onto the locked product rows, carrying the client's
+        // size and quantity. Each input line is matched by slug.
+        const productBySlug = new Map(productRows.map((r) => [r.slug, r]));
+        rows = [];
+        for (const item of input.items) {
+          const base = productBySlug.get(item.productId);
+          if (!base) {
+            throw new BadRequestError(`Product "${item.productId}" was not found`);
+          }
+          // Re-query with the actual size to get correct size_stock.
+          const { rows: sizedRows } = await client.query<{ size_stock: number | null }>(
+            `SELECT ps.stock AS size_stock
+             FROM public.product_sizes ps
+             WHERE ps.product_id = $1 AND ps.size = $2`,
+            [base.product_id, item.size],
+          );
+          rows.push({
+            ...base,
+            size: item.size,
+            quantity: item.quantity,
+            size_stock: sizedRows[0]?.size_stock ?? null,
+          });
+        }
+      } else {
+        // 1. Read the cart, joining live product data and locking those rows.
+        const result = await client.query<LockedCartRow>(
+          `SELECT ci.id  AS cart_id,
+                  p.id    AS product_id,
+                  ci.size,
+                  ci.quantity,
+                  p.title,
+                  p.slug,
+                  p.price,
+                  p.discount,
+                  p.stock AS product_stock,
+                  ps.stock AS size_stock,
+                  p.is_published,
+                  (SELECT pi.image_url FROM public.product_images pi
+                    WHERE pi.product_id = p.id
+                    ORDER BY pi.sort_order LIMIT 1) AS image_url
+           FROM public.cart_items ci
+           JOIN public.products p ON p.id = ci.product_id
+           LEFT JOIN public.product_sizes ps
+                  ON ps.product_id = p.id AND ps.size = ci.size
+           WHERE ci.user_id = $1
+           ORDER BY ci.created_at
+           FOR UPDATE OF p`,
+          [userId],
+        );
+        rows = result.rows;
+      }
 
       if (rows.length === 0) {
         throw new BadRequestError("Your bag is empty");
@@ -179,8 +238,8 @@ export const orderService = {
           amountMinor: Math.round(total * 100),
           currency: "USD",
           card: input.card,
-          idempotencyKey: input.idempotencyKey ?? `${userId}:${total}:${rows.length}`,
-          orderReference: userId,
+          idempotencyKey: input.idempotencyKey ?? `${userId ?? "guest"}:${total}:${rows.length}`,
+          orderReference: userId ?? `guest:${input.email}`,
           customerEmail: input.email,
         });
       }
@@ -264,8 +323,10 @@ export const orderService = {
         }
       }
 
-      // 6. Clear the cart.
-      await client.query("DELETE FROM public.cart_items WHERE user_id = $1", [userId]);
+      // 6. Clear the cart (authenticated users only — guests have no server cart).
+      if (!isGuest) {
+        await client.query("DELETE FROM public.cart_items WHERE user_id = $1", [userId]);
+      }
 
       const created = await orderRepository.findByIdInTransaction(client, orderId);
       if (!created) throw new Error("Order vanished immediately after creation");

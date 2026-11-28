@@ -574,6 +574,23 @@ export const createOrderSchema = z.object({
    * response cannot charge the customer twice.
    */
   idempotencyKey: z.string().trim().min(8).max(128).optional(),
+  /**
+   * Guest checkout: the client sends the cart contents directly because there
+   * is no server-side cart for unauthenticated shoppers. Each item identifies
+   * the product by slug and a size string, matching the localStorage cart shape.
+   * Ignored when the caller is authenticated (server cart is used instead).
+   */
+  items: z
+    .array(
+      z.object({
+        productId: z.string().trim().min(1).max(200),
+        size: z.string().trim().min(1).max(60),
+        quantity: z.coerce.number().int().min(1).max(99),
+      }),
+    )
+    .min(1)
+    .max(50)
+    .optional(),
 });
 
 export const orderQuerySchema = z.object({

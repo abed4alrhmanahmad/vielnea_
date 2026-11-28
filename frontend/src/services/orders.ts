@@ -25,6 +25,8 @@ export interface CheckoutInput {
   card?: CardToken;
   /** Stable per checkout attempt so a retry cannot charge twice. */
   idempotencyKey?: string;
+  /** Guest checkout: cart contents sent directly (no server-side cart). */
+  items?: Array<{ productId: string; size: string; quantity: number }>;
 }
 
 export const orderKeys = {

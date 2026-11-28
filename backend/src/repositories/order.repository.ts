@@ -11,7 +11,7 @@ import type {
 interface OrderRow {
   id: string;
   order_number: string;
-  user_id: string;
+  user_id: string | null;
   status: OrderStatus;
   subtotal: number;
   discount: number;

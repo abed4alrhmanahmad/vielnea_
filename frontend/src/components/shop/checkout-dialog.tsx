@@ -108,11 +108,15 @@ export function CheckoutDialog({
   onOpenChange,
   defaultName,
   defaultEmail,
+  guestItems,
+  onOrderPlaced,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   defaultName?: string;
   defaultEmail?: string;
+  guestItems?: Array<{ productId: string; size: string; quantity: number }>;
+  onOrderPlaced?: () => void;
 }) {
   const [placedOrder, setPlacedOrder] = useState<ApiOrder | null>(null);
   const createOrder = useCreateOrder();
@@ -182,8 +186,10 @@ export function CheckoutDialog({
       const placed = await createOrder.mutateAsync({
         ...order,
         ...(card ? { card, idempotencyKey: idempotencyKey.current } : {}),
+        ...(guestItems ? { items: guestItems } : {}),
       });
       setPlacedOrder(placed);
+      onOrderPlaced?.();
       toast.success(`Order ${placed.orderNumber} confirmed`);
     } catch (error) {
       toast.error(errorMessage(error, "We couldn't place your order"));

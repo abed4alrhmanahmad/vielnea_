@@ -224,7 +224,7 @@ router.delete("/wishlist/:productId", authenticate, wishlistController.remove);
 // ---------------------------------------------------------------------------
 // Orders (all authenticated)
 // ---------------------------------------------------------------------------
-router.post("/orders", authenticate, orderController.create);
+router.post("/orders", optionalAuthenticate, orderController.create);
 router.get("/orders", authenticate, orderController.list);
 router.get("/orders/:id", authenticate, orderController.getById);
 

@@ -112,7 +112,8 @@ const HOME_PRODUCT_LIMIT = 24;
 const HOME_ROW_LIMIT = 4;
 const NEW_ARRIVALS_QUERY = { sort: "recent", complete: true, limit: HOME_ROW_LIMIT };
 const BEST_SELLERS_QUERY = { sort: "best_selling", limit: HOME_ROW_LIMIT };
-const HOME_ACCESSORIES_QUERY = { sort: "manual", page: 1, limit: HOME_ROW_LIMIT };
+const HOME_ACCESSORIES_LIMIT = 12;
+const HOME_ACCESSORIES_QUERY = { sort: "manual", page: 1, limit: HOME_ACCESSORIES_LIMIT };
 
 /**
  * Splits a CMS href like "/shop?cat=vests" into the route and its search

@@ -250,7 +250,7 @@ export interface OrderItem {
 export interface Order {
   id: string;
   orderNumber: string;
-  userId: string;
+  userId: string | null;
   status: OrderStatus;
   subtotal: number;
   /** Saving from product-level discounts. */

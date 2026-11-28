@@ -7,9 +7,12 @@ import { isUuid } from "../utils/slug.js";
 
 export const orderController = {
   create: asyncHandler(async (req, res) => {
-    const { sub } = requireUser(req);
     const input = createOrderSchema.parse(req.body);
-    const order = await orderService.checkout(sub, input);
+    const userId = req.user?.sub ?? null;
+    if (!userId && !input.items) {
+      throw new BadRequestError("Guest checkout requires cart items");
+    }
+    const order = await orderService.checkout(userId, input);
     sendData(res, order, 201);
   }),
 
