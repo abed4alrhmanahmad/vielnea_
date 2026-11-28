@@ -10,6 +10,14 @@ export interface ApiProductImage {
 
 export interface ApiProductSize {
   size: string;
+  /** Availability only — the public API never returns exact per-size counts. */
+  inStock: boolean;
+  sortOrder: number;
+}
+
+/** Admin-only per-size shape: keeps the exact count for inventory editing. */
+export interface AdminApiProductSize {
+  size: string;
   stock: number;
   sortOrder: number;
 }
@@ -34,7 +42,8 @@ export interface ApiProduct {
   price: number;
   discount: number;
   finalPrice: number;
-  stock: number;
+  /** Availability only — the public API never returns the exact stock count. */
+  inStock: boolean;
   rating: number;
   reviewCount: number;
   isFeatured: boolean;
@@ -54,6 +63,16 @@ export interface ApiProduct {
   measurementDetails: ApiProductMeasurement[];
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * Admin-only product shape, returned by the authenticated /admin/products
+ * routes. Identical to {@link ApiProduct} except it keeps the exact `stock`
+ * count and per-size counts the admin needs for inventory management.
+ */
+export interface AdminApiProduct extends Omit<ApiProduct, "inStock" | "sizeDetails"> {
+  stock: number;
+  sizeDetails: AdminApiProductSize[];
 }
 
 /**

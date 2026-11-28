@@ -83,6 +83,27 @@ export interface Product {
 }
 
 /**
+ * Per-size availability for public responses: a boolean, never the count.
+ * `inStock` already folds in the product-level stock, so it mirrors the
+ * server's purchasable rule (both the size and the product must have stock).
+ */
+export interface PublicProductSize {
+  size: string;
+  inStock: boolean;
+  sortOrder: number;
+}
+
+/**
+ * The customer-facing product shape. Exact inventory counts never leave the
+ * server for a shopper: `stock` and per-size `stock` are replaced with
+ * `inStock` booleans. Admin reads keep the full `Product` (with counts).
+ */
+export interface PublicProduct extends Omit<Product, "stock" | "sizeDetails"> {
+  inStock: boolean;
+  sizeDetails: PublicProductSize[];
+}
+
+/**
  * Accessories are complementary / gift items and are a separate entity from
  * clothing Products: no category, no sizes, no measurements, no model details.
  * They never take part in the product category/filter system.
@@ -206,7 +227,7 @@ export interface CartItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
-  product: Product;
+  product: PublicProduct;
 }
 
 export interface CartSummary {
@@ -222,7 +243,7 @@ export interface WishlistItem {
   productId: string;
   slug: string;
   addedAt: string;
-  product: Product;
+  product: PublicProduct;
 }
 
 export type OrderStatus = "pending" | "paid" | "processing" | "shipped" | "delivered" | "cancelled";

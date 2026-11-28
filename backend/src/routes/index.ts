@@ -316,6 +316,7 @@ admin.patch("/chat/messages/:id/read", chatController.adminMarkMessageRead);
 
 admin.get("/categories", adminController.listCategories);
 admin.get("/products", adminController.listProducts);
+admin.get("/products/:id", adminController.getProduct);
 admin.post("/categories", adminController.createCategory);
 admin.put("/categories/:id", adminController.updateCategory);
 admin.delete("/categories/:id", adminController.deleteCategory);

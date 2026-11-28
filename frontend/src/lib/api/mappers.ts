@@ -20,8 +20,12 @@ export interface StoreProduct extends Product {
 }
 
 export function toStoreProduct(api: ApiProduct): StoreProduct {
+  // The public API sends availability booleans, not counts. `stock`/`sizeStock`
+  // here are presence sentinels (1 = available, 0 = not): the storefront only
+  // ever tests them against zero (see lib/availability.ts), and the exact
+  // quantity is deliberately unknown on the client.
   const sizeStock: Record<string, number> = {};
-  for (const entry of api.sizeDetails) sizeStock[entry.size] = entry.stock;
+  for (const entry of api.sizeDetails) sizeStock[entry.size] = entry.inStock ? 1 : 0;
 
   return {
     id: api.slug,
@@ -34,7 +38,7 @@ export function toStoreProduct(api: ApiProduct): StoreProduct {
     price: api.price,
     discount: api.discount,
     finalPrice: api.finalPrice,
-    stock: api.stock,
+    stock: api.inStock ? 1 : 0,
     rating: api.rating,
     reviewCount: api.reviewCount,
     images: api.images,

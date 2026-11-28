@@ -1,5 +1,6 @@
 import { asyncHandler, buildPagination, sendData, sendPaginated } from "../lib/http.js";
 import { productService } from "../services/product.service.js";
+import { toPublicProduct } from "../repositories/product.repository.js";
 import { BadRequestError } from "../lib/errors.js";
 import { SUPPORTED_IMAGE_LABEL, uploadProductImage } from "../lib/storage.js";
 import {
@@ -11,10 +12,13 @@ import {
 } from "../schemas/index.js";
 
 export const productController = {
+  // Every product read on these public routes is serialized with
+  // toPublicProduct, so exact inventory counts never reach a shopper — only
+  // availability booleans. The admin product routes return the full counts.
   list: asyncHandler(async (req, res) => {
     const query = productQuerySchema.parse(req.query);
     const { products, total } = await productService.list(query);
-    sendPaginated(res, products, buildPagination(total, query.page, query.limit));
+    sendPaginated(res, products.map(toPublicProduct), buildPagination(total, query.page, query.limit));
   }),
 
   // Public: getByIdOrSlug/getBySlug default to published-only, so a draft
@@ -22,20 +26,20 @@ export const productController = {
   getById: asyncHandler(async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     const product = await productService.getByIdOrSlug(id);
-    sendData(res, product);
+    sendData(res, toPublicProduct(product));
   }),
 
   getBySlug: asyncHandler(async (req, res) => {
     const { slug } = slugParamSchema.parse(req.params);
     const product = await productService.getBySlug(slug);
-    sendData(res, product);
+    sendData(res, toPublicProduct(product));
   }),
 
   related: asyncHandler(async (req, res) => {
     const { id } = idParamSchema.parse(req.params);
     const limit = Number.parseInt(String(req.query["limit"] ?? "4"), 10);
     const products = await productService.related(id, Number.isFinite(limit) ? limit : 4);
-    sendData(res, products);
+    sendData(res, products.map(toPublicProduct));
   }),
 
   create: asyncHandler(async (req, res) => {

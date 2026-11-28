@@ -8,7 +8,7 @@ import { apiClient, adminKeys, runAdminMutation, useAdminList } from "../lib/api
 import { prepareImageForUpload } from "../lib/image-prepare";
 import { API_BASE_URL, ApiError, getToken } from "@/lib/api/client";
 import { toStoreProduct } from "@/lib/api/mappers";
-import type { ApiProduct } from "@/lib/api/types";
+import type { AdminApiProduct } from "@/lib/api/types";
 import type { Product, Category } from "@/data/products";
 
 /** Image formats the storefront renders, matched by the upload endpoint. */
@@ -130,10 +130,22 @@ export interface AdminProduct extends Product {
   sizeStock?: Record<string, number>;
 }
 
-function toAdminProduct(api: ApiProduct): AdminProduct {
-  const base = toStoreProduct(api);
+function toAdminProduct(api: AdminApiProduct): AdminProduct {
+  // Reuse the storefront mapper for the shared fields by projecting the admin
+  // shape onto the public one, then overwrite stock/sizeStock with the real
+  // counts the admin endpoints return (the projection only carries booleans).
+  const base = toStoreProduct({
+    ...api,
+    inStock: api.stock > 0,
+    sizeDetails: api.sizeDetails.map((s) => ({
+      size: s.size,
+      inStock: api.stock > 0 && s.stock > 0,
+      sortOrder: s.sortOrder,
+    })),
+  });
   return {
     ...base,
+    stock: api.stock,
     featured: api.isFeatured,
     published: api.isPublished,
     // The storefront shows images[0], so the stored first image IS the main one.
@@ -275,13 +287,18 @@ export const productsService = {
 
   async fetch(): Promise<AdminProduct[]> {
     // Admin-only listing: includes drafts, which the public /products hides.
-    const rows = await apiClient.get<ApiProduct[]>("/admin/products", { params: { limit: 60 } });
+    const rows = await apiClient.get<AdminApiProduct[]>("/admin/products", {
+      params: { limit: 60 },
+    });
     return rows.map(toAdminProduct);
   },
 
   async getAsync(idOrSlug: string): Promise<AdminProduct | undefined> {
     try {
-      const row = await apiClient.get<ApiProduct>(`/products/${encodeURIComponent(idOrSlug)}`);
+      // Admin endpoint: returns exact stock, which the public /products hides.
+      const row = await apiClient.get<AdminApiProduct>(
+        `/admin/products/${encodeURIComponent(idOrSlug)}`,
+      );
       return toAdminProduct(row);
     } catch {
       return undefined;
@@ -327,7 +344,7 @@ export const productsService = {
 
 export function useAdminProducts(): AdminProduct[] {
   // Admin-only listing: includes drafts, which the public /products hides.
-  return useAdminList<ApiProduct, AdminProduct>(
+  return useAdminList<AdminApiProduct, AdminProduct>(
     adminKeys.products,
     "/admin/products?limit=60",
     (rows) => rows.map(toAdminProduct),

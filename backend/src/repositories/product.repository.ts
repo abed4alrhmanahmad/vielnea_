@@ -1,7 +1,13 @@
 import type { PoolClient } from "pg";
 import { pool, queryMany, queryOne } from "../lib/db.js";
 import { isUuid, toMoney } from "../utils/slug.js";
-import type { Product, ProductImage, ProductMeasurement, ProductSize } from "../types/models.js";
+import type {
+  Product,
+  ProductImage,
+  ProductMeasurement,
+  ProductSize,
+  PublicProduct,
+} from "../types/models.js";
 import type { ProductQuery } from "../schemas/index.js";
 
 interface ProductRow {
@@ -122,6 +128,27 @@ function mapProduct(row: ProductRow): Product {
     measurementDetails: measurements,
     createdAt: new Date(row.created_at).toISOString(),
     updatedAt: new Date(row.updated_at).toISOString(),
+  };
+}
+
+/**
+ * Strips exact inventory from a product for customer-facing responses. Only
+ * availability booleans survive: `stock` becomes `inStock`, and each size's
+ * count becomes `inStock` folding in the product-level stock (the same rule
+ * the storefront and checkout use to decide a size is purchasable). Admin
+ * responses keep the full `Product` with counts.
+ */
+export function toPublicProduct(product: Product): PublicProduct {
+  const { stock, sizeDetails, ...rest } = product;
+  const inStock = stock > 0;
+  return {
+    ...rest,
+    inStock,
+    sizeDetails: sizeDetails.map((s) => ({
+      size: s.size,
+      inStock: inStock && s.stock > 0,
+      sortOrder: s.sortOrder,
+    })),
   };
 }
 

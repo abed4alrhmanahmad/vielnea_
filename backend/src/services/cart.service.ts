@@ -1,6 +1,6 @@
 import { cartRepository } from "../repositories/cart.repository.js";
 import { cmsRepository } from "../repositories/cms.repository.js";
-import { productRepository } from "../repositories/product.repository.js";
+import { productRepository, toPublicProduct } from "../repositories/product.repository.js";
 import { BadRequestError, NotFoundError } from "../lib/errors.js";
 import { toMoney } from "../utils/slug.js";
 import type { CartItem, CartSummary, Product } from "../types/models.js";
@@ -73,7 +73,8 @@ async function buildSummary(
       quantity: row.quantity,
       unitPrice,
       lineTotal,
-      product,
+      // Public shape: the cart response must not carry exact stock counts.
+      product: toPublicProduct(product),
     });
   }
 

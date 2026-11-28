@@ -1,5 +1,5 @@
 import { wishlistRepository } from "../repositories/wishlist.repository.js";
-import { productRepository } from "../repositories/product.repository.js";
+import { productRepository, toPublicProduct } from "../repositories/product.repository.js";
 import { cartService } from "./cart.service.js";
 import { NotFoundError } from "../lib/errors.js";
 import type { CartSummary, WishlistItem } from "../types/models.js";
@@ -18,7 +18,8 @@ export const wishlistService = {
           productId: product.id,
           slug: product.slug,
           addedAt: new Date(row.created_at).toISOString(),
-          product,
+          // Public shape: the wishlist response must not carry exact stock.
+          product: toPublicProduct(product),
         },
       ];
     });

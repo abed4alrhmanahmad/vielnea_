@@ -72,6 +72,18 @@ export const adminController = {
     sendPaginated(res, products, buildPagination(total, query.page, query.limit));
   }),
 
+  /**
+   * One product for the admin edit form, by id or slug, drafts included.
+   * Returns the full product with exact stock — this is an authenticated
+   * admin route, unlike the public GET /products/:id which hides counts.
+   */
+  getProduct: asyncHandler(async (req, res) => {
+    const idOrSlug = req.params["id"] ?? "";
+    if (!idOrSlug) throw new BadRequestError("Malformed product id");
+    const product = await productService.getByIdOrSlug(idOrSlug, { includeDraft: true });
+    sendData(res, product);
+  }),
+
   // --- orders -------------------------------------------------------------
   listOrders: asyncHandler(async (req, res) => {
     const query = adminListQuerySchema.parse(req.query);
